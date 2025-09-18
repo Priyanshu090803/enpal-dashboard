@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+// 👤 User Model (optional if you plan to support authentication later)
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  issues    Issue[]
+}
+
+// ⚠️ Issue Reporting System
+model Issue {
+  id          Int      @id @default(autoincrement())
+  description String
+  status      String   @default("open") // Example statuses: open, in-progress, resolved
+  createdAt   DateTime @default(now())
+  userId      Int?     // Optional relation to a User
+  user        User?    @relation(fields: [userId], references: [id])
+}
+
+// ☀️ Solar Data Snapshot (optional for historical tracking)
+model SolarSnapshot {
+  id                Int      @id @default(autoincrement())
+  ghi               Float    // Global Horizontal Irradiance (kWh/m²/day)
+  dni               Float    // Direct Normal Irradiance
+  dhi               Float    // Diffuse Horizontal Irradiance
+  energyProduced    Float    // kWh produced
+  financialSavings  Float    // Add this field explicitly
+  co2Reduction      Float    // kg CO₂ avoided
+  timestamp         DateTime // Exact date + time of the record
+  createdAt         DateTime @default(now())
+}
